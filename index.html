@@ -31,28 +31,26 @@
     <div class="reveal" style="--d:.45s"><a class="pill pill-black pill-lg" href="#contact">Start a project <span class="arrow">→</span></a></div>
     <div class="meta reveal" style="--d:.55s"><i class="dot"></i><span><b>8+ years</b> · Senior Software Engineer · AI Integrations · Lagos</span></div>
 
-    <div class="devices">
-      <div class="float-card fc1"><span class="ic">⚡</span><div><b>40% faster</b>API responses</div></div>
-      <div class="float-card fc2"><span class="ic">♫</span><div><b>150+</b>streaming platforms</div></div>
-      <div class="float-card fc3"><span class="ic">✦</span><div><b>AI in production</b>humans in the loop</div></div>
-      <div class="float-card fc4"><span class="ic">◎</span><div><b>99.5%+</b>uptime</div></div>
-      <div class="phone in-view">
-        <div class="screen">
-          <span class="island"></span>
-          <div class="statusbar"><span>9:41</span><span>●●● ▮</span></div>
-          <div class="app">
-            <p class="small">Today</p>
-            <h4>Good morning, Daniel</h4>
-            <div class="rings">
-              <div class="rcell"><div class="ring"><svg viewBox="0 0 44 44"><circle class="t" cx="22" cy="22" r="18"/><circle class="v" cx="22" cy="22" r="18" style="--off:1"/></svg><b>99%</b></div>Uptime</div>
-              <div class="rcell"><div class="ring"><svg viewBox="0 0 44 44"><circle class="t" cx="22" cy="22" r="18"/><circle class="v" cx="22" cy="22" r="18" style="--off:20"/></svg><b>82%</b></div>Sprint</div>
-              <div class="rcell"><div class="ring"><svg viewBox="0 0 44 44"><circle class="t" cx="22" cy="22" r="18"/><circle class="v" cx="22" cy="22" r="18" style="--off:45"/></svg><b>60%</b></div>Roadmap</div>
-            </div>
-            <div class="tile"><strong>Deploy · production</strong>All checks passed · 3 services released
-              <div class="bars"><i style="--h:40%"></i><i style="--h:65%"></i><i style="--h:50%"></i><i style="--h:80%"></i><i style="--h:70%"></i><i style="--h:95%"></i><i style="--h:60%"></i><i style="--h:85%"></i></div></div>
-            <div class="tile"><strong>API latency</strong>Trending down this week
-              <svg class="spark" viewBox="0 0 240 46" preserveAspectRatio="none"><path d="M0 8 C30 10 40 20 70 18 S110 30 140 28 S190 38 240 40"/></svg></div>
-          </div>
+    <canvas class="tunnel" id="tunnel" aria-hidden="true"></canvas>
+    <div class="stage" id="stage" aria-hidden="true">
+      <div class="dev dev-phone">
+        <div class="ph-body">
+          <div class="ph-screen"><div class="reel" id="phoneReel">
+            <video muted playsinline preload="auto" src="media/phone1.mp4"></video>
+            <video muted playsinline preload="auto" src="media/phone2.mp4"></video>
+            <video muted playsinline preload="auto" src="media/phone3.mp4"></video>
+          </div></div>
+          <span class="ph-island"></span><span class="ph-btn b1"></span><span class="ph-btn b2"></span><span class="ph-btn b3"></span>
+        </div>
+      </div>
+      <div class="dev dev-watch">
+        <div class="w-band top"></div><div class="w-band bottom"></div>
+        <div class="w-body"><span class="w-crown"></span>
+          <div class="w-screen"><div class="reel" id="watchReel">
+            <video muted playsinline preload="auto" src="media/watch1.mp4"></video>
+            <video muted playsinline preload="auto" src="media/watch2.mp4"></video>
+            <video muted playsinline preload="auto" src="media/watch3.mp4"></video>
+          </div></div>
         </div>
       </div>
     </div>
