@@ -151,7 +151,7 @@ h3 { font-size: 22px; line-height: 1.35; letter-spacing: -0.012em; font-weight: 
 .quote cite span { font-weight: 400; color: #5c4a1f; }
 
 /* Skills */
-.skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.skills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .skill { padding: 24px; border-radius: 24px; background: var(--paper); box-shadow: var(--shadow-card); }
 .skill .icon { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; background: var(--mist); margin-bottom: 18px; }
 .skill p { margin: 8px 0 0; color: var(--graphite); font-size: 15px; }
@@ -171,7 +171,7 @@ footer a { color: var(--ink); }
   .nav-links { display: none; }
   .nav .wrap { justify-content: space-between; }
   .project, .role, .edu { grid-template-columns: 1fr; gap: 24px; }
-  .stats { grid-template-columns: 1fr 1fr; }
+  .stats, .skills { grid-template-columns: 1fr 1fr; }
   .skills { grid-template-columns: 1fr 1fr; }
   .fan { height: auto; flex-wrap: wrap; gap: 12px; }
   .fan-card { transform: none !important; margin: 0; width: 46%; height: auto; }
@@ -183,3 +183,4 @@ footer a { color: var(--ink); }
   .section { padding: 72px 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+@media (min-width: 961px) { .skills .skill:last-child { grid-column: span 2; } }
