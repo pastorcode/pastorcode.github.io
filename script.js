@@ -2,127 +2,94 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.getElementById('y').textContent = new Date().getFullYear();
 
-  // Reveal on scroll (also triggers ring and counter animations)
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      e.target.classList.add('in');
-      e.target.querySelectorAll('[data-count]').forEach(count);
-      io.unobserve(e.target);
-    }
-  }, { threshold: 0.15 });
-  document.querySelectorAll('.reveal, .num, .card, .chip').forEach((el) => io.observe(el));
+  // Split headings into words for a staggered blur-in
+  document.querySelectorAll('.words').forEach((h) => {
+    let i = 0;
+    const walk = (node) => {
+      for (const c of [...node.childNodes]) {
+        if (c.nodeType === 3) {
+          const f = document.createDocumentFragment();
+          c.textContent.split(/(\s+)/).forEach((t) => {
+            if (!t.trim()) return f.appendChild(document.createTextNode(t));
+            const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i++); s.textContent = t; f.appendChild(s);
+          });
+          node.replaceChild(f, c);
+        } else if (c.nodeName !== 'BR') walk(c);
+      }
+    };
+    walk(h);
+  });
+
+  // Reveal on enter (also runs rings, bars, counters, terminal lines)
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    e.target.querySelectorAll('[data-count]').forEach(count);
+    io.unobserve(e.target);
+  }), { threshold: 0.2 });
+  document.querySelectorAll('.reveal, .words, .phone, .tcard').forEach((el) => io.observe(el));
 
   function count(el) {
-    if (el.dataset.done) return;
-    el.dataset.done = 1;
     const target = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0);
-    if (reduce) { el.textContent = target.toFixed(dec); return; }
-    const t0 = performance.now(), dur = 1600;
-    const step = (t) => {
-      const p = Math.min(1, (t - t0) / dur), v = target * (1 - Math.pow(1 - p, 3));
-      el.textContent = v.toFixed(dec);
-      if (p < 1) requestAnimationFrame(step);
-    };
+    if (reduce) return (el.textContent = target.toFixed(dec));
+    const t0 = performance.now();
+    const step = (t) => { const p = Math.min(1, (t - t0) / 1600); el.textContent = (target * (1 - Math.pow(1 - p, 3))).toFixed(dec); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
 
-  // Rotating hero word
-  const words = [...document.querySelectorAll('#rot span')];
+  // Rotating word in the hero
+  const words = [...document.querySelectorAll('#rot > span')];
   let wi = 0;
-  if (!reduce) setInterval(() => { words[wi].classList.remove('on'); wi = (wi + 1) % words.length; words[wi].classList.add('on'); }, 2200);
+  if (!reduce) setInterval(() => { words[wi].classList.remove('on'); wi = (wi + 1) % words.length; words[wi].classList.add('on'); }, 2400);
 
-  // Word-by-word statement lit by scroll position
-  const st = document.getElementById('statement');
-  const walk = (node) => {
-    for (const child of [...node.childNodes]) {
-      if (child.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        child.textContent.split(/(\s+)/).forEach((t) => {
-          if (!t.trim()) return frag.appendChild(document.createTextNode(t));
-          const s = document.createElement('span'); s.className = 'w'; s.textContent = t; frag.appendChild(s);
-        });
-        node.replaceChild(frag, child);
-      } else walk(child);
-    }
+  // Illustration strip (duplicated for a seamless loop)
+  const imgs = ['copilot', 'me', 'kyc', 'music', 'workflow', 'team', 'hero'];
+  const strip = document.getElementById('strip');
+  strip.innerHTML = [...imgs, ...imgs].map((n) => `<img src="img/${n}.jpg" alt="" loading="lazy"${n === 'me' ? ' class="bw"' : ''}>`).join('');
+
+  // Sticky phone story: the panel nearest the middle of the screen drives the phone
+  const panels = [...document.querySelectorAll('.panel')];
+  const chats = [...document.querySelectorAll('.chat')];
+  const pio = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const n = +e.target.dataset.screen;
+    panels.forEach((p) => p.classList.toggle('active', p === e.target));
+    chats.forEach((c, i) => c.classList.toggle('on', i === n));
+  }), { rootMargin: '-45% 0px -45% 0px' });
+  panels.forEach((p) => pio.observe(p));
+
+  // Experience list: auto-advances like a story, click to jump
+  const items = [...document.querySelectorAll('.xp-item')];
+  const screens = [...document.querySelectorAll('.role-screen')];
+  let cur = 0, timer = null;
+  const DUR = 6000;
+  const show = (i) => {
+    cur = i;
+    items.forEach((it, k) => { it.classList.remove('on'); void it.offsetWidth; it.classList.toggle('on', k === i); it.style.setProperty('--dur', DUR + 'ms'); });
+    screens.forEach((s, k) => s.classList.toggle('on', k === i));
+    clearTimeout(timer);
+    if (!reduce) timer = setTimeout(() => show((cur + 1) % items.length), DUR);
   };
-  walk(st);
-  const ws = [...st.querySelectorAll('.w')];
+  items.forEach((it, i) => it.addEventListener('click', () => show(i)));
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { show(0); o.disconnect(); } }, { threshold: 0.3 }).observe(document.getElementById('xpList'));
 
-  // Scroll-linked effects: progress bar, statement, hide-on-scroll nav
-  const bar = document.getElementById('progress'), nav = document.getElementById('nav');
+  // Scroll effects: hide nav on scroll down, show the floating hire card, parallax CTA objects
+  const nav = document.getElementById('nav'), hire = document.getElementById('hire'), scene = document.getElementById('scene');
+  const objs = [...document.querySelectorAll('.obj')];
   let lastY = 0, ticking = false;
   const onScroll = () => {
-    const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
-    bar.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
-    const r = st.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.35)));
-    const lit = Math.round(p * ws.length);
-    ws.forEach((w, i) => w.classList.toggle('lit', i < lit));
-    nav.classList.toggle('hide', y > lastY && y > 400);
+    const y = scrollY;
+    nav.classList.toggle('hide', y > lastY && y > 500);
+    if (hire) hire.classList.toggle('show', y > innerHeight * 0.9 && scene.getBoundingClientRect().top > innerHeight * 0.6);
+    if (!reduce) {
+      const r = scene.getBoundingClientRect();
+      if (r.top < innerHeight && r.bottom > 0) {
+        const d = r.top - innerHeight / 2;
+        objs.forEach((o) => (o.style.transform = `translateY(${d * +o.dataset.p}px)`));
+      }
+    }
     lastY = y; ticking = false;
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
-
-  // Typing code sample
-  const code = [
-    ['c', '// one request, end to end\n'],
-    ['k', 'const'], ['', ' order = '], ['k', 'await'], ['', ' api.payments.create({\n  amount: '], ['s', '25_000'], ['', ',\n  currency: '], ['s', "'NGN'"], ['', ',\n});\n'],
-    ['k', 'await'], ['', ' agent.review(order, { human: '], ['s', 'true'], ['', ' });\n'],
-    ['k', 'await'], ['', ' app.notify(user, '], ['s', "'Payment sent ✓'"], ['', ');'],
-  ];
-  const box = document.getElementById('typing');
-  const full = code.map(([c, t]) => (c ? `<span class="${c}">${t}</span>` : t)).join('');
-  if (reduce) box.innerHTML = full;
-  else {
-    let started = false;
-    new IntersectionObserver(([e], o) => {
-      if (!e.isIntersecting || started) return;
-      started = true; o.disconnect();
-      const flat = code.flatMap(([c, t]) => [...t].map((ch) => [c, ch]));
-      let i = 0;
-      const tick = () => {
-        i++;
-        let html = '', cur = null;
-        for (const [c, ch] of flat.slice(0, i)) {
-          if (c !== cur) { if (cur) html += '</span>'; if (c) html += `<span class="${c}">`; cur = c; }
-          html += ch.replace(/</g, '&lt;');
-        }
-        if (cur) html += '</span>';
-        box.innerHTML = html + '<span class="caret"></span>';
-        if (i < flat.length) setTimeout(tick, 22 + Math.random() * 30);
-        else setTimeout(() => { i = 0; tick(); }, 4000);
-      };
-      tick();
-    }, { threshold: 0.4 }).observe(box);
-  }
-
-  // Skill marquees
-  const row1 = ['⚙️ NestJS', '🟦 TypeScript', '🟩 Node.js', '⚛️ React', '▲ Next.js', '🐘 PostgreSQL', '🍃 MongoDB', '⚡ Redis', '🔎 Elasticsearch', '🧩 GraphQL'];
-  const row2 = ['☁️ AWS', '🐳 Docker', '🔁 CI/CD', '📈 Grafana', '🤖 LLM agents', '🧾 Document AI', '🔗 Workflow automation', '💳 Payments', '🪪 KYC / KYB', '🧭 Engineering leadership'];
-  const fill = (id, items) => { document.getElementById(id).innerHTML = [...items, ...items].map((t) => `<span>${t}</span>`).join(''); };
-  fill('m1', row1); fill('m2', row2);
-
-  // Project carousel buttons
-  const sc = document.getElementById('scroller');
-  document.querySelectorAll('.scroll-btns button').forEach((b) => b.addEventListener('click', () => sc.scrollBy({ left: +b.dataset.dir * Math.min(520, innerWidth * 0.85), behavior: 'smooth' })));
-
-  // Subtle 3D tilt on cards and magnetic buttons (pointer devices only)
-  if (!reduce && matchMedia('(hover: hover)').matches) {
-    document.querySelectorAll('.card, .project').forEach((el) => {
-      el.addEventListener('pointermove', (e) => {
-        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        el.style.transform = `perspective(1000px) rotateX(${-y * 4}deg) rotateY(${x * 4}deg) translateY(-4px)`;
-      });
-      el.addEventListener('pointerleave', () => (el.style.transform = ''));
-    });
-    document.querySelectorAll('.magnetic').forEach((el) => {
-      el.addEventListener('pointermove', (e) => {
-        const r = el.getBoundingClientRect();
-        el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px, ${(e.clientY - r.top - r.height / 2) * 0.3}px)`;
-      });
-      el.addEventListener('pointerleave', () => (el.style.transform = ''));
-    });
-  }
 })();
